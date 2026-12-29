@@ -222,9 +222,9 @@ async function viewPandooEditor(app, params) {
               <p class="texto-sm" style="font-weight:600; margin:8px 0 4px;">Como a criança responde</p>
               <div class="pd-modos">
                 <label class="pd-modo ${r.forma !== "escolher" ? "ativo" : ""}"><input type="radio" name="pd-seq-forma" value="mesa" ${r.forma !== "escolher" ? "checked" : ""} />
-                  <strong>👆 Repetir tocando</strong><span>As figuras ficam na mesa; a criança toca nelas na mesma ordem em que acenderam.</span></label>
+                  <strong>👆 Figuras paradas na mesa</strong><span>As figuras ficam fixas na tela e acendem uma por vez; depois a criança toca na mesma ordem.</span></label>
                 <label class="pd-modo ${r.forma === "escolher" ? "ativo" : ""}"><input type="radio" name="pd-seq-forma" value="escolher" ${r.forma === "escolher" ? "checked" : ""} />
-                  <strong>🔍 Escolher a sequência certa</strong><span>A criança vê a sequência e escolhe, entre opções, qual era a certa.</span></label>
+                  <strong>🔍 Mostrar e depois escolher</strong><span>As figuras aparecem uma por vez, no meio da tela; depois voltam misturadas e a criança toca na ordem em que apareceram.</span></label>
               </div>
               <label class="pd-check"><input type="checkbox" id="pd-seq-inversa" ${r.ordem === "inversa" ? "checked" : ""} /> Repetir de trás para frente</label>
               <p class="texto-sm" style="font-weight:600; margin:12px 0 4px;">Começar com</p>
@@ -233,13 +233,13 @@ async function viewPandooEditor(app, params) {
               <div class="pd-chips">${chips("pd-seq-mesa", [3, 4, 5, 6, 7, 8].map(n => [n, String(n)]), r.mesa, (v) => Number(v) > nFiguras)}</div>
               <p class="texto-xs texto-suave">A mesa não pode ter mais figuras do que o jogo (agora: ${nFiguras}). Cada partida sorteia quais entram.</p>
               <p class="texto-sm" style="font-weight:600; margin:12px 0 4px;">Como termina</p>
-              <label class="pd-radio"><input type="radio" name="pd-seq-fim" value="erros" ${r.fim !== "rodadas" ? "checked" : ""} /> Quando a criança errar</label>
+              <label class="pd-radio"><input type="radio" name="pd-seq-fim" value="erros" ${r.fim !== "rodadas" ? "checked" : ""} /> Depois de errar duas vezes o mesmo tamanho</label>
               <label class="pd-radio"><input type="radio" name="pd-seq-fim" value="rodadas" ${r.fim === "rodadas" ? "checked" : ""} /> Depois de <input type="number" id="pd-seq-rodadas" min="5" max="20" value="${Number(r.rodadas) || 10}" /> rodadas</label>
               <p class="texto-xs texto-suave">…ou antes, no botão "Finalizar jogo". De 5 a 20 rodadas.</p>
               <p class="texto-sm" style="font-weight:600; margin:12px 0 4px;">Velocidade</p>
               <div class="pd-chips">${chips("pd-velocidade", [["lenta", "🐢 Lenta"], ["media", "Média"], ["rapida", "🐇 Rápida"]], r.velocidade)}</div>
               <label class="pd-check"><input type="checkbox" id="pd-som-regra" ${r.som ? "checked" : ""} /> Som de acerto e comemoração</label>
-              <label class="pd-check"><input type="checkbox" id="pd-voz-regra" ${r.voz ? "checked" : ""} /> Falar a palavra quando a figura acender</label>`;
+              <label class="pd-check"><input type="checkbox" id="pd-voz-regra" ${r.voz ? "checked" : ""} /> Falar a palavra quando a figura aparecer</label>`;
         } else if (est.modelo === "cruzadinha") {
             const formas = r.formas || [];
             const forma = (codigo, nome) => `<label class="pd-chip ${formas.includes(codigo) ? "ativo" : ""}"><input type="checkbox" name="pd-forma" value="${codigo}" ${formas.includes(codigo) ? "checked" : ""} />${nome}</label>`;
@@ -444,8 +444,12 @@ async function viewPandooEditor(app, params) {
         if (est.modelo !== "sequencia" || !document.getElementById("pd-seq-rodadas")) { figurasNoPainelSeq = null; return; }
         const n = est.conteudo.itens.length;
         lerRegras();
-        const mesa = Math.min(est.regras.mesa, Math.max(3, n));
-        const inicio = Math.min(est.regras.inicio, mesa);
+        // Guarda o que o profissional escolheu (ou o que veio salvo/padrão),
+        // para a mesa voltar a subir quando entrarem mais figuras.
+        if (est.mesaDesejada == null) est.mesaDesejada = est.regras.mesa;
+        if (est.inicioDesejado == null) est.inicioDesejado = est.regras.inicio;
+        const mesa = Math.min(est.mesaDesejada, Math.max(3, n));
+        const inicio = Math.min(est.inicioDesejado, mesa);
         const mudou = mesa !== est.regras.mesa || inicio !== est.regras.inicio || n !== figurasNoPainelSeq;
         est.regras.mesa = mesa;
         est.regras.inicio = inicio;
@@ -574,6 +578,7 @@ async function viewPandooEditor(app, params) {
         const { som, voz } = est.regras;
         est.modelo = botao.dataset.modelo;
         est.regras = { ...REGRAS_PADRAO_PANDOO[est.modelo], som };
+        est.mesaDesejada = est.inicioDesejado = null;
         // O alvo não tem voz; ao voltar dele, a voz fica como estava (ou ligada).
         if ("voz" in REGRAS_PADRAO_PANDOO[est.modelo]) est.regras.voz = voz !== false;
         document.querySelectorAll(".pd-modelo").forEach(b => b.classList.toggle("ativo", b.dataset.modelo === est.modelo));
@@ -617,6 +622,8 @@ async function viewPandooEditor(app, params) {
         }
         if (!["pd-modo", "pd-opcoes", "pd-pares", "pd-quantidade", "pd-seq-forma", "pd-seq-inicio", "pd-seq-mesa"].includes(e.target.name)) return;
         const nome = e.target.name;
+        if (nome === "pd-seq-mesa") est.mesaDesejada = Number(e.target.value);
+        if (nome === "pd-seq-inicio") est.inicioDesejado = Number(e.target.value);
         lerRegras();
         renderRegras();
         renderItens();

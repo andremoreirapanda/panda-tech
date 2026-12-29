@@ -61,7 +61,7 @@ registrarJogo("sequencia", {
         function desenharMesa(mesa) {
             const n = mesa.length;
             cena.innerHTML = `
-              <div class="pds-mesa" style="--pds-cols:${colunasMesaSequencia(n)}">
+              <div class="pds-mesa" style="--pds-cols:${colunasMesaSequencia(n)}; --pds-cols-celular:${Math.min(colunasMesaSequencia(n), 3)}">
                 ${mesa.map((item, i) => `
                   <button type="button" class="pds-fig" data-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(nomeDa(item, i))}" disabled>
                     ${_imgItemPandoo(item)}
@@ -82,11 +82,14 @@ registrarJogo("sequencia", {
                 aoFim();
             };
             if (regras.voz) {
-                falaOk = !PandooSom.falarItemAteOFim(item, () => {
+                let falaTerminou = false;
+                const falando = PandooSom.falarItemAteOFim(item, () => {
+                    falaTerminou = true;
                     if (minhaVez !== vez) return;
                     falaOk = true;
                     tentar();
                 });
+                falaOk = !falando || falaTerminou;
             }
             esperar(() => { tempoOk = true; tentar(); }, tempo);
             esperar(() => { falaOk = true; tentar(); }, ESPERA_FALA_MAX_MS);

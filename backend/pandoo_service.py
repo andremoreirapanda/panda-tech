@@ -399,7 +399,8 @@ def _detalhe_sequencia(d, limpo, regras, ids):
     tamanho = d.get("tamanho")
     if (isinstance(tamanho, bool) or tamanho != len(sequencia) or not 2 <= len(sequencia) <= 8
             or d.get("ordem") != ordem_jogo or len(set(sequencia)) != len(sequencia)
-            or not set(sequencia) <= set(ids or []) or not 1 <= len(tocados) <= len(sequencia)):
+            or not set(sequencia) <= set(ids or []) or not set(tocados) <= set(ids or [])
+            or not 1 <= len(tocados) <= len(sequencia)):
         raise ErroPandoo("Resultado inválido.")
     esperado = sequencia[::-1] if ordem_jogo == "inversa" else sequencia
     if limpo["resultado"] == "conseguiu":
@@ -408,7 +409,7 @@ def _detalhe_sequencia(d, limpo, regras, ids):
         coerente = tocados[:-1] == esperado[:len(tocados) - 1] and tocados[-1] != esperado[len(tocados) - 1]
     if not coerente:
         raise ErroPandoo("Resultado inválido.")
-    limpo.update({"item_id": "", "texto": "", "tamanho": tamanho, "sequencia": sequencia,
+    limpo.update({"item_id": "", "texto": "", "tamanho": len(sequencia), "sequencia": sequencia,
                   "tocados": tocados, "ordem": ordem_jogo})
     return limpo
 

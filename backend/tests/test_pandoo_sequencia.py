@@ -112,10 +112,27 @@ def test_rodada_errada():
     Dq("treinar", ["i1", "i2", "i3"], ["i1", "i2", "i3", "i4"]),
     Dq("treinar", ["i1", "i2", "i3"], []),
     Dq("conseguiu", ["i1", "i2", "i3"], ["i1", "i2", "i3"], tamanho=4),
+    Dq("treinar", ["i1", "i2", "i3"], ["i1", "i99"]),
 ])
 def test_incoerentes_dao_400(d):
     with pytest.raises(ps.ErroPandoo, match="Resultado inválido."):
         ps.calcular_resultado([d], "sequencia", R, IDS)
+
+
+def test_erro_no_primeiro_toque_e_inversa_treinar():
+    s = ["i1", "i2", "i3"]
+    r = ps.calcular_resultado([Dq("treinar", s, ["i5"])], "sequencia", R, IDS)
+    assert r["a_treinar"] == 1
+    r = ps.calcular_resultado([Dq("treinar", s, ["i3", "i5"], "inversa")], "sequencia", {"ordem": "inversa"}, IDS)
+    assert r["a_treinar"] == 1
+    r = ps.calcular_resultado([Dq("treinar", s, ["i1"], "inversa")], "sequencia", {"ordem": "inversa"}, IDS)
+    assert r["a_treinar"] == 1
+
+
+def test_tamanho_guardado_como_inteiro():
+    s = ["i1", "i2", "i3"]
+    r = ps.calcular_resultado([Dq("conseguiu", s, s, tamanho=3.0)], "sequencia", R, IDS)
+    assert type(r["detalhes"][0]["tamanho"]) is int
 
 
 def test_sem_ids_nada_vale():

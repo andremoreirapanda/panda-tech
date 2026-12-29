@@ -127,8 +127,14 @@ const PandooSom = (() => {
                 const audio = new Audio(`data:${mimeDoAudio(pergunta.audio)};base64,${pergunta.audio}`);
                 audioAtual = audio;
                 audio.onended = uma;
-                audio.onerror = () => { if (pergunta.texto) vozDoNavegador(pergunta.texto, uma); else uma(); };
-                audio.play().catch(() => { if (pergunta.texto) vozDoNavegador(pergunta.texto, uma); else uma(); });
+                let reserva = false;
+                const recuar = () => {
+                    if (reserva) return;
+                    reserva = true;
+                    if (pergunta.texto) vozDoNavegador(pergunta.texto, uma); else uma();
+                };
+                audio.onerror = recuar;
+                audio.play().catch(recuar);
             } else {
                 vozDoNavegador(pergunta.texto, uma);
             }
