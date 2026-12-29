@@ -125,7 +125,7 @@ async function carregarPandooFicha(pacienteId) {
           <div class="pd-ficha-linha">
             <span class="texto-xs texto-suave">${escapeHtml(formatarData(p.data_local))}</span>
             <span class="texto-sm" style="font-weight:600;">${escapeHtml(p.titulo || "Jogo")}</span>
-            <span class="texto-sm">${p.medidas ? textoMedidasAlvo(p.medidas) : `⭐ ${Number(p.acertos) || 0} · 💪 ${Number(p.a_treinar) || 0}`}</span>
+            <span class="texto-sm">${p.medidas ? (p.modelo === "sequencia" ? textoMedidasSequencia(p.medidas) : textoMedidasAlvo(p.medidas)) :`⭐ ${Number(p.acertos) || 0} · 💪 ${Number(p.a_treinar) || 0}`}</span>
             ${p.encerrado_antes ? `<span class="badge badge-neutro">encerrado antes</span>` : ""}
           </div>`).join("")}
       </div>

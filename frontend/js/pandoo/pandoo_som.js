@@ -113,6 +113,36 @@ const PandooSom = (() => {
             temporizador = setTimeout(() => { temporizador = null; falarAgora(item); }, atrasoMs);
         },
         repetirItem(item) { som.falarItem(item, { atrasoMs: 0 }); },
+        // Sequência de memória (29/12/2026): fala a figura junto com ela (sem
+        // espera) e avisa quando a fala acaba. Devolve false (sem chamar
+        // `aoTerminar`) se não há nada a dizer. Não corta as notas em andamento;
+        // `pararVoz` cancela, e o callback só roda uma vez.
+        falarItemAteOFim(item, aoTerminar) {
+            som.pararVoz();
+            const pergunta = (item && item.pergunta) || {};
+            if (!som.ligado || (!pergunta.texto && !pergunta.audio)) return false;
+            let feito = false;
+            const uma = () => { if (feito) return; feito = true; aoTerminar(); };
+            if (pergunta.audio) {
+                const audio = new Audio(`data:${mimeDoAudio(pergunta.audio)};base64,${pergunta.audio}`);
+                audioAtual = audio;
+                audio.onended = uma;
+                let reserva = false;
+                const recuar = () => {
+                    if (reserva) return;
+                    reserva = true;
+                    if (pergunta.texto) vozDoNavegador(pergunta.texto, uma); else uma();
+                };
+                audio.onerror = recuar;
+                audio.play().catch(recuar);
+            } else {
+                vozDoNavegador(pergunta.texto, uma);
+            }
+            return true;
+        },
+        // Sons curtos da Sequência: "olhe com atenção" e toque certo.
+        olhe() { nota(880, 0, 0.1, "sine", 0.15); },
+        toque() { nota(660, 0, 0.12, "sine", 0.22); },
         // "Toque só no alvo" (05/11/2026): "Toque só no" + a palavra do alvo.
         // Com voz gravada, a frase sai pela voz do navegador e a gravação vem
         // em seguida; sem ela, tudo numa fala só. `pararVoz` cancela as duas.

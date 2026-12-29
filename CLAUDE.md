@@ -1694,6 +1694,38 @@ Spec `docs/superpowers/specs/2026-11-25-ia-ditado-design.md`; briefs e relatóri
   verdade, com microfone simulado), Ficha Clínica, Módulos e Admin (Planos, detalhe da clínica, Consumo de IA),
   sem erro no console. Backend: **1382 testes passando**; front (Node): **230** (depois das correções da revisão final).
 
+### bd) Pandoo — Sequência de memória (29/12/2026)
+Spec `docs/superpowers/specs/2026-12-29-pandoo-sequencia-memoria-design.md`, plano
+`docs/superpowers/plans/2026-12-29-pandoo-sequencia-memoria.md` (prévia jogável aprovada: artifact "Prévia
+Sequência de memória Pandoo"). **Sem migração** (as regras vão no JSON do jogo). Segundo jogo da leva de
+psicologia/TO (memória de curto prazo).
+- **Modelo `sequencia`** (🔢): de **3 a 24** figuras, imagem obrigatória. Figuras acendem em ordem e a criança
+  repete. Regras (`REGRAS_PADRAO`): `forma` (`mesa` = "Figuras paradas na mesa", acendem no lugar; `escolher`
+  = "Mostrar e depois escolher", aparecem uma por vez no meio e voltam misturadas), `ordem`
+  (`direta`/`inversa` = "Repetir de trás para frente"), `inicio` 2/3/4, `mesa` 3–8 (sorteia quais entram),
+  `fim` (`erros` = termina depois de errar duas vezes o mesmo tamanho; `rodadas` 5–20), `velocidade`
+  (lenta 1,5 s / média 1 s / rápida 0,7 s por figura, 0,3 s entre elas), `som`, `voz`. Mesa maior que as
+  figuras ou início maior que a mesa → 400; o editor baixa os dois sozinho e volta ao valor escolhido quando
+  entram mais figuras.
+- **Partida**: o primeiro toque errado encerra a rodada; acerto → sequência +1 (até a mesa; no tamanho da mesa,
+  no modo `erros`, a partida termina com "Você lembrou todas!"); erro → mesmo tamanho (modo `rodadas`: −1, até
+  o início). A voz começa junto com a figura e a próxima espera a fala terminar, até 3 s
+  (`PandooSom.falarItemAteOFim`). Uma rodada = um detalhe `{item_id: "", texto: "", resultado, tamanho,
+  sequencia, tocados, ordem}`.
+- **Servidor confere cada rodada** (`pandoo_service._detalhe_sequencia`, `calcular_resultado(..., ids_itens)`):
+  ordem do jogo, ids do jogo (sequência e toques), tamanho 2–8, "conseguiu" só com os toques iguais ao esperado,
+  "treinar" só com o começo certo e o último toque errado. Não confere a progressão entre rodadas (decisão da
+  spec). `GET /pandoo/resultados` traz `medidas` (`medidas_sequencia`: maior sequência, certas, erradas, ordem)
+  e o jogo fica fora do "por figura"; a ficha mostra "🔢 Maior sequência: N · certas X · erradas Y".
+- Regras puras em `frontend/js/pandoo/sequencia_core.js` (testes `frontend/tests/pandoo_sequencia.test.js`);
+  jogo em `frontend/js/pandoo/jogos/sequencia.js` (CSS `.pds-`, no celular até 3 colunas via
+  `--pds-cols-celular`); testes do backend em `backend/tests/test_pandoo_sequencia.py`.
+- Varredura no navegador (29/12/2026, 1366 e 390 px): editor (textos, mesa que baixa e volta), prévia nas duas
+  formas, com e sem inversa, fim por erros e por rodadas, "Finalizar" durante a exibição, missão jogada pela
+  família no Mundo da Criança (libera a missão, "encerrado por hoje") e a linha da ficha. Achado fora do escopo:
+  o palco de qualquer jogo continua aberto se a página muda por trás dele (ex.: botão "voltar" do navegador).
+- Backend: **1409 testes passando**; front (Node): **242**.
+
 ## 7. Pendências / próximos passos
 
 - **IA fase 1 (5bc)**: falta aplicar a migração, pôr a chave da OpenAI e ligar o módulo no plano (passos no item
@@ -1787,10 +1819,10 @@ ascunho-guia-integracoes-pandaup\`
   corrigida com uma assinatura nova. Conferir em Admin → Cobranças se alguma
   cobrança paga ficou pendente antes disso.
 - **Pandoo fase 2, um jogo por vez** (pedido do usuário, 30/09/2026): o
-  Quiz (5u), a Memória (5v), a Cruzadinha (5as) e o "Toque só no alvo" (5au)
-  estão prontos. **Leva para psicologia/TO** (combinada em 05/11/2026, passa na
-  frente): **Sequência de memória** (memória de curto prazo) e **Caça-figura**
-  (atenção seletiva/percepção visual; "Qual é a sombra?" pode virar opção dele).
+  Quiz (5u), a Memória (5v), a Cruzadinha (5as), o "Toque só no alvo" (5au) e a
+  **Sequência de memória** (5bd) estão prontos. Próximo da leva para psicologia/TO
+  (combinada em 05/11/2026): **Caça-figura** (atenção seletiva/percepção visual;
+  "Qual é a sombra?" pode virar opção dele).
   Depois, cada um com brainstorm/prévia → spec → plano → execução:
   **Associação** (arrastar com toque) junto com **Separar por grupo**
   (flexibilidade, troca de regra no meio), **Quebra-cabeça** e, por último,
@@ -1912,6 +1944,7 @@ ou aplicar a mudança direto no Supabase.
 | Pandoo — testes | `backend/tests/test_pandoo_*.py` |
 | Pandoo — Cruzadinha (gerador da grade, estado da partida) + testes Node | `frontend/js/pandoo/cruzadinha_core.js`, `frontend/tests/pandoo_cruzadinha.test.js` |
 | Pandoo — "Toque só no alvo" (sorteio, fases, medidas) + testes Node | `frontend/js/pandoo/alvo_core.js`, `frontend/tests/pandoo_alvo.test.js` |
+| Pandoo — Sequência de memória (sorteio, rodadas, tamanho, medidas) + testes Node | `frontend/js/pandoo/sequencia_core.js`, `frontend/tests/pandoo_sequencia.test.js`, `backend/tests/test_pandoo_sequencia.py` |
 | Pandoo — tela (lista/editor, palco, roleta, quiz, memória, cruzadinha, alvo, sons) | `frontend/js/views/pandoo.js`, `frontend/js/pandoo/`, `frontend/css/pandoo.css` |
 | White Label — regra da identidade efetiva | `backend/identidade_service.py` |
 | White Label — rotas públicas (login da clínica, imagens) | `backend/blueprints/publico_bp.py` |
