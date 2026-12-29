@@ -1,6 +1,6 @@
 # Pandoo — Sequência de memória
 
-Data: 29/12/2026 · Status: rascunho para aprovação do usuário.
+Data: 29/12/2026 · Status: aprovada pelo usuário em 29/12/2026, depois da prévia jogável (artifact "Prévia Sequência de memória Pandoo").
 
 ## Por que existe
 
