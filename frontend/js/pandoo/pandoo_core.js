@@ -19,6 +19,7 @@ const REGRAS_PADRAO_PANDOO = {
 
 // A Cruzadinha vai de 2 a 10 figuras; os outros modelos, de 2 a 24.
 function limitesDoModelo(modelo) {
+    if (modelo === "sequencia") return { ...PANDOO_LIMITES, minItens: 3 };   // 3 a 24 (29/12/2026)
     return modelo === "cruzadinha" ? { ...PANDOO_LIMITES, minItens: 2, maxItens: 10 } : PANDOO_LIMITES;
 }
 
@@ -48,7 +49,7 @@ function problemasDoConteudo(modelo, conteudo, regras = {}) {
     if (itens.length < limites.minItens || itens.length > limites.maxItens) {
         problemas.push(`O jogo precisa ter de ${limites.minItens} a ${limites.maxItens} figuras.`);
     }
-    if (["roleta", "quiz", "memoria", "cruzadinha", "alvo"].includes(modelo)) {
+    if (["roleta", "quiz", "memoria", "cruzadinha", "alvo", "sequencia"].includes(modelo)) {
         itens.forEach((it, i) => {
             if (!it.pergunta || !it.pergunta.imagem) problemas.push(`Figura ${i + 1}: falta a imagem.`);
         });
@@ -80,6 +81,12 @@ function problemasDoConteudo(modelo, conteudo, regras = {}) {
             const pg = itens[posicao].pergunta || {};
             if (!String(pg.texto || "").trim() && !pg.audio) problemas.push(`Figura ${posicao + 1}: o alvo precisa da palavra ou da voz.`);
         }
+    }
+    if (modelo === "sequencia" && regras) {
+        if (regras.mesa > itens.length) {
+            problemas.push(`A mesa usa ${regras.mesa} figuras, mas o jogo tem só ${itens.length}. Acrescente figuras ou diminua a mesa.`);
+        }
+        if (regras.inicio > regras.mesa) problemas.push("A sequência não pode começar maior que a mesa.");
     }
     if (modelo === "memoria" && regras && regras.pares === "palavra") {
         const vistas = new Set();
