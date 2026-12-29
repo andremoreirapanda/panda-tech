@@ -325,3 +325,27 @@ button.pd-modelo:disabled { cursor: default; }
 .pd-alvo-op:focus-within { outline: 3px solid #5B4FE9; outline-offset: 2px; }
 #pd-frase-alvo { width: 100%; max-width: 260px; padding: 8px 10px; border: 1.5px solid var(--cor-borda); border-radius: 10px; font-size: 14px; }
 #pd-figuras-fase { width: 80px; padding: 6px 8px; border: 1.5px solid var(--cor-borda); border-radius: 8px; font-size: 14px; }
+/* 29/12/2026: Sequência de memória (.pds-). */
+.pds-raiz { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pds-aviso { background: rgba(255,255,255,.95); color: #2B2640; border-radius: 999px; padding: 8px 20px; font: 700 20px Fredoka, sans-serif; text-align: center; min-height: 20px; }
+.pds-cena { width: 100%; display: flex; justify-content: center; }
+.pds-mesa { display: grid; grid-template-columns: repeat(var(--pds-cols, 3), minmax(0, 1fr)); gap: clamp(8px, 2vw, 16px); width: 100%; max-width: calc(var(--pds-cols, 3) * 150px); }
+@media (max-width: 480px) { .pds-mesa { grid-template-columns: repeat(min(var(--pds-cols, 3), 3), minmax(0, 1fr)); max-width: 100%; } }
+.pds-fig { aspect-ratio: 1; padding: 8px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.15); cursor: pointer; touch-action: manipulation; transition: transform .18s, box-shadow .18s, opacity .25s; }
+.pds-fig img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.pds-fig:disabled { cursor: default; }
+.pds-mesa.apagada .pds-fig { opacity: .55; }
+.pds-fig.acesa { opacity: 1 !important; transform: scale(1.12); box-shadow: 0 0 0 6px #FFE27A, 0 0 28px 10px rgba(255,226,122,.8); }
+.pds-fig.certa { opacity: 1; box-shadow: 0 0 0 5px #7CF0A6, 0 0 18px 6px rgba(124,240,166,.65); }
+.pds-fig.dica { opacity: 1; box-shadow: 0 0 0 5px #FFE27A; }
+.pds-fig.errada { animation: pdqBalanca .45s; }
+.pds-solo-caixa { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pds-solo { width: min(260px, 60vw); aspect-ratio: 1; padding: 14px; border-radius: 32px; background: #fff; box-shadow: 0 10px 0 rgba(0,0,0,.15); display: grid; place-items: center; animation: pdsSurge .25s ease-out; }
+.pds-solo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pds-solo.vazio { background: rgba(255,255,255,.2); box-shadow: none; animation: none; }
+.pds-pontos { display: flex; gap: 8px; justify-content: center; }
+.pds-pontos i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.4); }
+.pds-pontos i.feito { background: #FFE27A; }
+.pds-resumo { font-size: 20px; font-weight: 700; }
+@keyframes pdsSurge { from { transform: scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pds-fig { transition: none; } .pds-fig.acesa { transform: none; } .pds-fig.errada, .pds-solo { animation: none; } }
