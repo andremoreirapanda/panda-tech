@@ -15,6 +15,8 @@ const REGRAS_PADRAO_PANDOO = {
     // "Toque só no alvo" (05/11/2026): sem `voz` — o comando é sempre falado.
     alvo: { alvo_item_id: null, frase_inicio: "Toque só no", fase_inicio: 1, fase_fim: 3, subir_sozinho: true,
             figuras_por_fase: 20, velocidade: "media", som: true, frase_audio: null },
+    // Sequência de memória (29/12/2026)
+    sequencia: { forma: "mesa", ordem: "direta", inicio: 2, mesa: 6, fim: "erros", rodadas: 10, velocidade: "media", som: true, voz: true },
 };
 
 // A Cruzadinha vai de 2 a 10 figuras; os outros modelos, de 2 a 24.
