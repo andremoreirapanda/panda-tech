@@ -384,7 +384,36 @@ def _detalhe_alvo(d, limpo, alvo_id):
     return limpo
 
 
-def calcular_resultado(detalhes, modelo="roleta", regras=None):
+def _lista_de_ids(valor):
+    if not isinstance(valor, list) or not all(isinstance(i, str) for i in valor):
+        raise ErroPandoo("Resultado inválido.")
+    return valor
+
+
+def _detalhe_sequencia(d, limpo, regras, ids):
+    """"Sequência de memória" (29/12/2026): o servidor confere a rodada pelas
+    figuras e pela ordem do jogo; o navegador não decide o resultado."""
+    ordem_jogo = (regras or {}).get("ordem")
+    ordem_jogo = ordem_jogo if ordem_jogo in ("direta", "inversa") else "direta"
+    sequencia, tocados = _lista_de_ids(d.get("sequencia")), _lista_de_ids(d.get("tocados"))
+    tamanho = d.get("tamanho")
+    if (isinstance(tamanho, bool) or tamanho != len(sequencia) or not 2 <= len(sequencia) <= 8
+            or d.get("ordem") != ordem_jogo or len(set(sequencia)) != len(sequencia)
+            or not set(sequencia) <= set(ids or []) or not 1 <= len(tocados) <= len(sequencia)):
+        raise ErroPandoo("Resultado inválido.")
+    esperado = sequencia[::-1] if ordem_jogo == "inversa" else sequencia
+    if limpo["resultado"] == "conseguiu":
+        coerente = tocados == esperado
+    else:
+        coerente = tocados[:-1] == esperado[:len(tocados) - 1] and tocados[-1] != esperado[len(tocados) - 1]
+    if not coerente:
+        raise ErroPandoo("Resultado inválido.")
+    limpo.update({"item_id": "", "texto": "", "tamanho": tamanho, "sequencia": sequencia,
+                  "tocados": tocados, "ordem": ordem_jogo})
+    return limpo
+
+
+def calcular_resultado(detalhes, modelo="roleta", regras=None, ids_itens=None):
     if not isinstance(detalhes, list) or len(detalhes) > MAX_RODADAS:
         raise ErroPandoo("Resultado inválido.")
     alvo_id = str((regras or {}).get("alvo_item_id") or "")[:40]
@@ -394,7 +423,11 @@ def calcular_resultado(detalhes, modelo="roleta", regras=None):
             raise ErroPandoo("Resultado inválido.")
         limpo = {"item_id": str(d.get("item_id") or "")[:40], "texto": str(d.get("texto") or "")[:MAX_TEXTO],
                  "resultado": d["resultado"]}
-        limpos.append(_detalhe_alvo(d, limpo, alvo_id) if modelo == "alvo" else limpo)
+        if modelo == "alvo":
+            limpo = _detalhe_alvo(d, limpo, alvo_id)
+        elif modelo == "sequencia":
+            limpo = _detalhe_sequencia(d, limpo, regras, ids_itens)
+        limpos.append(limpo)
     acertos = sum(1 for d in limpos if d["resultado"] == "conseguiu")
     # No alvo, figura que só passou não é jogada: conta quantas foram tocadas
     # (a missão e o "um jogo por dia" olham total_rodadas > 0).
@@ -415,6 +448,17 @@ def medidas_alvo(detalhes):
         "toques_errados": sum(1 for d in detalhes if not d.get("alvo") and d.get("tocou")),
         "tempo_medio_ms": round(sum(tempos) / len(tempos)) if tempos else None,
         "fase_alcancada": max((d.get("fase") or 1 for d in detalhes), default=1),
+    }
+
+
+def medidas_sequencia(detalhes):
+    """Medidas da ficha para uma partida da "Sequência de memória"."""
+    certas = [d for d in detalhes if d.get("resultado") == "conseguiu"]
+    return {
+        "maior_sequencia": max((d.get("tamanho") or 0 for d in certas), default=0),
+        "certas": len(certas),
+        "erradas": len(detalhes) - len(certas),
+        "ordem": (detalhes[0].get("ordem") if detalhes else None) or "direta",
     }
 
 
