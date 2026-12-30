@@ -42,7 +42,13 @@ python app.py                     # sobe o servidor em http://localhost:5000
 Abra **http://localhost:5000** no navegador. O Flask já serve o front-end
 (pasta `frontend/`) junto com a API — não precisa de um segundo servidor.
 
-### Credenciais de demonstração
+### Credenciais de demonstração (só no banco local)
+
+Estas contas são criadas pelo `seed.py` no banco local de desenvolvimento
+(`encanto.db`) e **não existem em produção**. O ambiente de produção é
+montado pelo `seed_producao.py`, que pede o e-mail e a senha do admin na
+hora e não cria nenhuma conta de demonstração. Nunca rode o `seed.py`
+contra um banco que fique acessível pela internet.
 
 | Perfil                  | E-mail                              | Senha       |
 |--------------------------|--------------------------------------|-------------|
@@ -52,8 +58,6 @@ Abra **http://localhost:5000** no navegador. O Flask já serve o front-end
 | Profissional (T.O.)      | rafael@clinicaencantar.com.br        | prof123     |
 | Profissional (Psicop.)   | juliana@clinicaencantar.com.br       | prof123     |
 | Responsável               | ana@familia.com                     | familia123  |
-
-A tela de login tem botões de atalho que preenchem essas contas automaticamente.
 
 Para recomeçar do zero a qualquer momento: `python seed.py` (recria o banco).
 
