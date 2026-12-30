@@ -116,7 +116,17 @@ PYTHONUTF8=1 ENCANTO_SECRET=teste-local FLASK_DEBUG=1 venv/Scripts/python.exe ap
 dão erro no setup, embora o código esteja certo.
 
 **Credenciais de demonstração** (criadas pelo `seed.py`; só existem no
-banco local — o `seed_producao.py` pede a senha do admin na hora):
+banco local — o `seed_producao.py` pede o e-mail e a senha do admin na hora).
+Em 29/12/2026 a conta `admin@encantoemcasa.com` que existia na **produção**
+(criada junto com o banco, em 20/08/2026, sem nenhum registro ligado) foi
+**apagada** a pedido do usuário, porque o e-mail aparece no README público;
+o único Admin da plataforma em produção passou a ser o do e-mail do usuário.
+Na mesma data, a conta de **responsável** duplicada no e-mail do usuário
+(clínica Encanto Fonoaudiologia Infantil, sem filhos) foi **desativada**: o
+login busca só pelo e-mail e pegava qualquer uma das duas. Nenhuma das outras
+contas abaixo existe em produção (conferido). **A homologação não foi
+conferida**: se o banco de teste nasceu do `seed.py`, estas contas (com as
+senhas abaixo) podem existir lá — apagar ou trocar as senhas.
 - Admin do SaaS: `admin@encantoemcasa.com` / `admin123`
 - Gestor (clínica): `andre@clinicaencantar.com.br` / `gestor123`
 - Profissional (Fono): `camila@clinicaencantar.com.br` / `prof123`
